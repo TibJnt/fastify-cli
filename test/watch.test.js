@@ -41,8 +41,19 @@ test('followWatch parameter should set watchDir correctly', async (t) => {
 test('should equal expect RegExp', t => {
   t.plan(1)
 
-  const expectRegExp = /(node_modules|build|dist|\.git|bower_components|logs)/
+  const expectRegExp = /((^|[/\\])node_modules($|[/\\])|(^|[/\\])build($|[/\\])|(^|[/\\])dist($|[/\\])|(^|[/\\])\.git($|[/\\])|(^|[/\\])bower_components($|[/\\])|(^|[/\\])logs($|[/\\]))/
   const regExp = arrayToRegExp(['node_modules', 'build', 'dist', '.git', 'bower_components', 'logs'])
 
   t.assert.deepStrictEqual(regExp, expectRegExp)
+})
+
+test('should ignore exact path segments without matching partial names', t => {
+  const regExp = arrayToRegExp(['build', '.git', '.swp', '.ts$'])
+
+  t.assert.equal(regExp.test('/tmp/build/index.js'), true)
+  t.assert.equal(regExp.test('/tmp/any-builder/index.js'), false)
+  t.assert.equal(regExp.test('/tmp/project/.git/config'), true)
+  t.assert.equal(regExp.test('/tmp/project/app.js.swp'), true)
+  t.assert.equal(regExp.test('/tmp/project/src/app.ts'), true)
+  t.assert.equal(regExp.test('/tmp/project/src/app.js'), false)
 })
